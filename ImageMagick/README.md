@@ -7,11 +7,19 @@ ImageMagick is a free, open-source command-line tool and library for creating, e
 On Windows:
 
 ```powershell
-winget install --id ImageMagick.ImageMagick
+winget install -h --id ImageMagick.ImageMagick
 ``` 
 
-## How to turn HEIC files into JPG and preserve EXIF data
+## Convert HEIC files to JPG
+
+Convert one file:
 
 ```powershell
-magick mogrify -format jpg *.heic 
+magick input.heic output.jpg
+```
+
+Convert all HEIC files in the current directory:
+
+```powershell
+magick mogrify -format jpg *.heic
 ``` 
