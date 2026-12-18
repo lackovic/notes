@@ -23,3 +23,11 @@ Convert all HEIC files in the current directory:
 ```powershell
 magick mogrify -format jpg *.heic
 ``` 
+
+## Convert scanned images to PDF
+
+Combine all PNG images in the current directory into a PDF:
+
+```powershell
+magick *.png output.pdf
+```
