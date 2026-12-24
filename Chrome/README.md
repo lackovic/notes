@@ -103,7 +103,27 @@ See also:
 
 ### YouTube Video Playback Freezing / UI Deadlocks
 
-Random multi-second freezes on YouTube pages occur due to a graphics context presentation deadlock between Windows Multi-Plane Overlays (MPO) and Chrome's default Direct3D 11 ANGLE translation layer. While opening a new window or hitting `Win` + `Ctrl` + `Shift` + `B` temporarily breaks the freeze by forcing an immediate UI redraw, the permanent solution is to bypass this standard D3D11 translation path entirely. Forcing Chromium to utilize the modern, low-overhead Vulkan API backend allows the browser to interact almost natively with the GPU, drastically reducing rendering latency, eliminating the playback deadlocks, and delivering a noticeably snappier UI with instant timeline scrubbing.
+Random multi-second freezes on YouTube pages may involve the graphics presentation path. Opening a new window or hitting `Win` + `Ctrl` + `Shift` + `B` can temporarily break a freeze.
+
+#### Disable Multi-Plane Overlay (MPO)
+
+Disabling MPO is a system-wide change. It stopped the freezes observed so far while allowing Chrome to use its default graphics backend. Run in PowerShell as administrator, then restart Windows:
+
+```powershell
+New-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\Windows\Dwm' -Name OverlayTestMode -PropertyType DWord -Value 5 -Force
+```
+
+To undo the change, run the following command as administrator and restart Windows:
+
+```powershell
+Remove-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\Windows\Dwm' -Name OverlayTestMode
+```
+
+See [NVIDIA's MPO instructions](https://nvidia.custhelp.com/app/answers/detail/a_id/5157/).
+
+#### Vulkan backend
+
+Forcing Chrome to use Vulkan previously stopped the YouTube freezes, but also caused GPU process crashes and disabled graphics acceleration on a graphics-intensive site. Use it as an alternative only if needed, and check `chrome://gpu` for problems.
 
 1. Fully close Google Chrome.
 2. Right-click your Chrome desktop shortcut and select **Properties**.
@@ -112,7 +132,8 @@ Random multi-second freezes on YouTube pages occur due to a graphics context pre
    ```text
    --use-angle=vulkan
    ```
-Known Limitations & Caveats: **Slower View Transitions:** Because Vulkan requires an explicit hardware swapchain destruction and reallocation whenever the viewport dimensions change, switching between standard view, Theater Mode (`T`), and Fullscreen (`F`) will experience a slight, fractional-second transition delay compared to the smoother scaling behavior of Direct3D 11.
+
+Switching between standard view, Theater Mode (`T`), and Fullscreen (`F`) may also be slower with Vulkan. Remove the flag and relaunch Chrome to return to the default backend.
 
 ### YouTube extensions
 
