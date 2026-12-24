@@ -11,7 +11,8 @@ WSL2 compared to WSL1 brings increased file system performance, full system call
 - [Configuration](#configuration)
 - [Basic Commands](#basic-commands)
 - [Docker](#docker)
-    - [How to Import a Docker Image as a WSL Distribution](#how-to-import-a-docker-image-as-a-wsl-distribution)
+  - [Install Docker Engine directly in WSL](#install-docker-engine-directly-in-wsl)
+  - [How to Import a Docker Image as a WSL Distribution](#how-to-import-a-docker-image-as-a-wsl-distribution)
 - [Run Linux GUI applications](#run-linux-gui-applications)
   - [Setup XLaunch (legacy)](#setup-xlaunch-legacy)
 - [Install IntelliJ IDEA](#install-intellij-idea)
@@ -111,7 +112,61 @@ wsl --update
 
 - [Using Remote Containers in WSL 2](https://code.visualstudio.com/blogs/2020/07/01/containers-wsl)
 
-#### How to Import a Docker Image as a WSL Distribution
+### Install Docker Engine directly in WSL
+
+To run Docker without Docker Desktop, install Docker Engine inside your Linux distribution. The [guide to installing Docker in WSL without Docker Desktop](https://daniel.es/blog/how-to-install-docker-in-wsl-without-docker-desktop/) covers the setup and troubleshooting; these steps summarize it for Ubuntu using [Docker's official Ubuntu installation instructions](https://docs.docker.com/engine/install/ubuntu/).
+
+1. Enable systemd in WSL. Add this to `/etc/wsl.conf` (merge it into an existing `[boot]` section if there is one):
+
+   ```ini
+   [boot]
+   systemd=true
+   ```
+
+   From PowerShell, restart WSL so the setting takes effect:
+
+   ```powershell
+   wsl --shutdown
+   ```
+
+1. In Ubuntu, configure Docker's apt repository:
+
+   ```sh
+   sudo apt update
+   sudo apt install ca-certificates curl
+   sudo install -m 0755 -d /etc/apt/keyrings
+   sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+   sudo chmod a+r /etc/apt/keyrings/docker.asc
+   sudo tee /etc/apt/sources.list.d/docker.sources <<EOF
+   Types: deb
+   URIs: https://download.docker.com/linux/ubuntu
+   Suites: $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}")
+   Components: stable
+   Architectures: $(dpkg --print-architecture)
+   Signed-By: /etc/apt/keyrings/docker.asc
+   EOF
+   sudo apt update
+   ```
+
+1. Install and start Docker Engine, then allow your user to run Docker commands:
+
+   ```sh
+   sudo apt install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+   sudo systemctl enable --now docker
+   sudo usermod -aG docker "$USER"
+   ```
+
+   Close and reopen the WSL distribution for the group change to take effect.
+
+1. Verify the installation:
+
+   ```sh
+   docker run hello-world
+   ```
+
+This installs and runs Docker inside the WSL distribution, independently of Docker Desktop. For non-Ubuntu distributions or issues such as networking and iptables, refer to the linked guide and the Docker installation documentation for your distribution.
+
+### How to Import a Docker Image as a WSL Distribution
 
 This guide shows how to replicate a Docker image as a WSL distribution. [amazoncorretto:21.0.8-al2023](https://hub.docker.com/layers/library/amazoncorretto/21.0.8-al2023/images/sha256-f3187c24c8a9e06d6cb49e378b397af4ff68e095588573e71aded97db0337249) is used as an example.
 
