@@ -19,6 +19,7 @@ Two harnesses running the identical model can differ wildly on pass rate, cost, 
   - [Put each instruction where it works](#put-each-instruction-where-it-works)
   - [Run noisy skills in a subagent](#run-noisy-skills-in-a-subagent)
   - [Keep long sessions accurate](#keep-long-sessions-accurate)
+  - [Review code in a fresh context](#review-code-in-a-fresh-context)
   - [Make Claude sound more human](#make-claude-sound-more-human)
   - [Context7](#context7)
   - [Herdr](#herdr)
@@ -135,6 +136,12 @@ When you come back to a session later, resume it if what it read is still true, 
 To try two approaches from the same starting point, use `/branch`, or `--fork-session` when you resume. Don't resume one session in two terminals: both write to the same transcript, and messages can go missing.
 
 Source: https://code.claude.com/docs/en/sessions
+
+### Review code in a fresh context
+
+The session that wrote the code is a poor reviewer, because it still has the reasoning that led to the bugs. Run `/code-review`, which reviews the diff in a subagent that hasn't seen your conversation, or start a new session.
+
+Source: https://code.claude.com/docs/en/best-practices
 
 ### Make Claude sound more human
 
