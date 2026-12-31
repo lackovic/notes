@@ -21,6 +21,7 @@ Two harnesses running the identical model can differ wildly on pass rate, cost, 
   - [Keep long sessions accurate](#keep-long-sessions-accurate)
   - [Review code in a fresh context](#review-code-in-a-fresh-context)
   - [Share MCP servers with your team](#share-mcp-servers-with-your-team)
+  - [Run Claude Code in CI](#run-claude-code-in-ci)
   - [Make Claude sound more human](#make-claude-sound-more-human)
   - [Context7](#context7)
   - [Herdr](#herdr)
@@ -161,6 +162,24 @@ Source: https://code.claude.com/docs/en/best-practices
 ```
 
 Source: https://code.claude.com/docs/en/mcp
+
+### Run Claude Code in CI
+
+`claude -p` runs without interaction. Ask for JSON that matches a schema instead of parsing text, and set limits so a run can't go on forever:
+
+```bash
+git diff origin/main | claude -p "Review this diff for bugs" \
+  --output-format json \
+  --json-schema "$(cat review-schema.json)" \
+  --max-turns 20 \
+  --max-budget-usd 2 > review.json
+
+jq '.structured_output' review.json
+```
+
+There's no turn limit by default. The budget is based on an estimate, so the bill can differ a little.
+
+Source: https://code.claude.com/docs/en/headless
 
 ### Make Claude sound more human
 
