@@ -20,6 +20,7 @@ Two harnesses running the identical model can differ wildly on pass rate, cost, 
   - [Run noisy skills in a subagent](#run-noisy-skills-in-a-subagent)
   - [Keep long sessions accurate](#keep-long-sessions-accurate)
   - [Review code in a fresh context](#review-code-in-a-fresh-context)
+  - [Share MCP servers with your team](#share-mcp-servers-with-your-team)
   - [Make Claude sound more human](#make-claude-sound-more-human)
   - [Context7](#context7)
   - [Herdr](#herdr)
@@ -142,6 +143,24 @@ Source: https://code.claude.com/docs/en/sessions
 The session that wrote the code is a poor reviewer, because it still has the reasoning that led to the bugs. Run `/code-review`, which reviews the diff in a subagent that hasn't seen your conversation, or start a new session.
 
 Source: https://code.claude.com/docs/en/best-practices
+
+### Share MCP servers with your team
+
+`claude mcp add` saves a server only for you, in the current project. Add `--scope user` to have it in all your projects, or `--scope project` to write it to `.mcp.json`, which you commit for the whole team. Keep tokens out of that file by referencing an environment variable:
+
+```json
+{
+  "mcpServers": {
+    "issue-tracker": {
+      "type": "http",
+      "url": "https://example.com/mcp",
+      "headers": { "Authorization": "Bearer ${ISSUE_TRACKER_TOKEN}" }
+    }
+  }
+}
+```
+
+Source: https://code.claude.com/docs/en/mcp
 
 ### Make Claude sound more human
 
