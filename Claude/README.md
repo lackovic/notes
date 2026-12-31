@@ -14,18 +14,21 @@ Two harnesses running the identical model can differ wildly on pass rate, cost, 
 - [Choosing the right model](#choosing-the-right-model)
 - [Claude Chat](#claude-chat)
 - [Claude Code](#claude-code)
-  - [Naming and color-coding sessions](#naming-and-color-coding-sessions)
-  - [Audit instruction files](#audit-instruction-files)
-  - [Put each instruction where it works](#put-each-instruction-where-it-works)
-  - [Run noisy skills in a subagent](#run-noisy-skills-in-a-subagent)
-  - [Keep long sessions accurate](#keep-long-sessions-accurate)
-  - [Review code in a fresh context](#review-code-in-a-fresh-context)
-  - [Share MCP servers with your team](#share-mcp-servers-with-your-team)
-  - [Run Claude Code in CI](#run-claude-code-in-ci)
-  - [Make Claude sound more human](#make-claude-sound-more-human)
-  - [Context7](#context7)
-  - [Herdr](#herdr)
-  - [Hunk](#hunk)
+  - [Configuration](#configuration)
+    - [Put each instruction where it works](#put-each-instruction-where-it-works)
+    - [Audit instruction files](#audit-instruction-files)
+    - [Make Claude sound more human](#make-claude-sound-more-human)
+    - [Run noisy skills in a subagent](#run-noisy-skills-in-a-subagent)
+    - [Share MCP servers with your team](#share-mcp-servers-with-your-team)
+  - [Workflow](#workflow)
+    - [Naming and color-coding sessions](#naming-and-color-coding-sessions)
+    - [Keep long sessions accurate](#keep-long-sessions-accurate)
+    - [Review code in a fresh context](#review-code-in-a-fresh-context)
+    - [Run Claude Code in CI](#run-claude-code-in-ci)
+  - [Third-party tools](#third-party-tools)
+    - [Context7](#context7)
+    - [Herdr](#herdr)
+    - [Hunk](#hunk)
 - [Building on the Claude API](#building-on-the-claude-api)
 - [Studying for a certification with Claude](#studying-for-a-certification-with-claude)
 
@@ -57,38 +60,9 @@ Install it by following the official guide at https://code.claude.com/docs/en/ov
 
 Once it's installed, you can extend what it can see and do, for example you can connect it to GitHub so it can read and modify repos. Install the GitHub CLI (https://cli.github.com/) and run `gh auth login`.
 
-### Naming and color-coding sessions
+### Configuration
 
-By default, a Claude Code session gets an auto-generated name (or none) and no color. That's fine with one session open. It stops being fine once you've got five terminal tabs running Claude Code and every `/resume` list looks like a wall of timestamps.
-
-A small shell function fixes this. It lives in [`./.bashrc_personal`](./.bashrc_personal). Source it from your shell profile:
-
-```bash
-# in ~/.bashrc or ~/.zshrc
-source /path/to/.bashrc_personal
-```
-
-Reload your shell with `source ~/.bashrc`. Every new session then gets a name like `repo-sep26-1349` plus a random prompt-bar color. Manually named sessions (`claude -n pippo`) still work as before. After you have given enough context to Claude, just type `/rename` and hit Enter and Claude will rename the session to something more meaningful.
-
-The name makes sessions identifiable in `/resume`, in cross-session messaging (`/list-agents`), and in tools like Herdr's sidebar. The color gives you a peripheral cue across tabs, so you notice before you paste a command into the wrong session.
-
-### Audit instruction files
-
-Run `/doctor prompt-audit` in a Claude Code session to check instruction files for outdated or conflicting content. Claude looks for issues such as instructions written for older models, references to files or commands that no longer exist, and contradictory instructions across files.
-
-The audit reports findings and proposed edits. It does not modify any files until you ask Claude to apply the changes.
-
-By default, the audit covers `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`, and the rules, skills, commands, subagents, and output styles under `.claude/` and `~/.claude/`. To audit only a specific file or directory, pass its path:
-
-```text
-/doctor prompt-audit .claude/skills/deploy
-```
-
-The audit uses the bundled `/claude-api` skill. It is unavailable when that skill is disabled in `skillOverrides` or with `disableBundledSkills`. It requires Claude Code v2.1.283 or later.
-
-Source: https://code.claude.com/docs/en/memory#audit-your-instruction-files
-
-### Put each instruction where it works
+#### Put each instruction where it works
 
 Not everything belongs in `CLAUDE.md`. Claude treats it as context, so it can still miss a rule, and every line takes up space in every session.
 
@@ -119,7 +93,31 @@ Three traps:
 
 Sources: https://code.claude.com/docs/en/memory and https://code.claude.com/docs/en/permissions
 
-### Run noisy skills in a subagent
+#### Audit instruction files
+
+Run `/doctor prompt-audit` in a Claude Code session to check instruction files for outdated or conflicting content. Claude looks for issues such as instructions written for older models, references to files or commands that no longer exist, and contradictory instructions across files.
+
+The audit reports findings and proposed edits. It does not modify any files until you ask Claude to apply the changes.
+
+By default, the audit covers `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`, and the rules, skills, commands, subagents, and output styles under `.claude/` and `~/.claude/`. To audit only a specific file or directory, pass its path:
+
+```text
+/doctor prompt-audit .claude/skills/deploy
+```
+
+The audit uses the bundled `/claude-api` skill. It is unavailable when that skill is disabled in `skillOverrides` or with `disableBundledSkills`. It requires Claude Code v2.1.283 or later.
+
+Source: https://code.claude.com/docs/en/memory#audit-your-instruction-files
+
+#### Make Claude sound more human
+
+Claude's default writing style has tells: it reaches for the same handful of words and sentence patterns often enough that people notice. You can override this with custom instructions, either in your project's `CLAUDE.md` or under Instructions for Claude in your claude.ai settings.
+
+The details, banned words, banned phrases, and the voice and structure rules to follow, live in [`./CLAUDE.md`](./CLAUDE.md) rather than here, since you'll want to extend the list with whatever words Claude reaches for that you personally wouldn't use.
+
+Source: https://willfrancis.com/how-to-stop-claude-writing-like-an-ai/
+
+#### Run noisy skills in a subagent
 
 If a skill prints a lot of output, add `context: fork` to its frontmatter. It runs in a subagent, and only the result comes back to your conversation. The subagent doesn't see your conversation, so the skill has to contain everything it needs.
 
@@ -127,27 +125,7 @@ If a skill prints a lot of output, add `context: fork` to its frontmatter. It ru
 
 Source: https://code.claude.com/docs/en/skills
 
-### Keep long sessions accurate
-
-When Claude contradicts itself, or describes typical patterns instead of the classes it found earlier, its context is too full. Run `/context` to see what's filling it, then:
-
-- ask Claude to write its key findings to a file, which survives anything that happens to the session
-- run `/compact`, with instructions on what to keep
-- ask for the Explore subagent when a search will read a lot of files, so only its summary comes back
-
-When you come back to a session later, resume it if what it read is still true, and tell it which files changed. If most of it is stale, start a new session from a summary.
-
-To try two approaches from the same starting point, use `/branch`, or `--fork-session` when you resume. Don't resume one session in two terminals: both write to the same transcript, and messages can go missing.
-
-Source: https://code.claude.com/docs/en/sessions
-
-### Review code in a fresh context
-
-The session that wrote the code is a poor reviewer, because it still has the reasoning that led to the bugs. Run `/code-review`, which reviews the diff in a subagent that hasn't seen your conversation, or start a new session.
-
-Source: https://code.claude.com/docs/en/best-practices
-
-### Share MCP servers with your team
+#### Share MCP servers with your team
 
 `claude mcp add` saves a server only for you, in the current project. Add `--scope user` to have it in all your projects, or `--scope project` to write it to `.mcp.json`, which you commit for the whole team. Keep tokens out of that file by referencing an environment variable:
 
@@ -165,7 +143,44 @@ Source: https://code.claude.com/docs/en/best-practices
 
 Source: https://code.claude.com/docs/en/mcp
 
-### Run Claude Code in CI
+### Workflow
+
+#### Naming and color-coding sessions
+
+By default, a Claude Code session gets an auto-generated name (or none) and no color. That's fine with one session open. It stops being fine once you've got five terminal tabs running Claude Code and every `/resume` list looks like a wall of timestamps.
+
+A small shell function fixes this. It lives in [`./.bashrc_personal`](./.bashrc_personal). Source it from your shell profile:
+
+```bash
+# in ~/.bashrc or ~/.zshrc
+source /path/to/.bashrc_personal
+```
+
+Reload your shell with `source ~/.bashrc`. Every new session then gets a name like `repo-sep26-1349` plus a random prompt-bar color. Manually named sessions (`claude -n pippo`) still work as before. After you have given enough context to Claude, just type `/rename` and hit Enter and Claude will rename the session to something more meaningful.
+
+The name makes sessions identifiable in `/resume`, in cross-session messaging (`/list-agents`), and in tools like Herdr's sidebar. The color gives you a peripheral cue across tabs, so you notice before you paste a command into the wrong session.
+
+#### Keep long sessions accurate
+
+When Claude contradicts itself, or describes typical patterns instead of the classes it found earlier, its context is too full. Run `/context` to see what's filling it, then:
+
+- ask Claude to write its key findings to a file, which survives anything that happens to the session
+- run `/compact`, with instructions on what to keep
+- ask for the Explore subagent when a search will read a lot of files, so only its summary comes back
+
+When you come back to a session later, resume it if what it read is still true, and tell it which files changed. If most of it is stale, start a new session from a summary.
+
+To try two approaches from the same starting point, use `/branch`, or `--fork-session` when you resume. Don't resume one session in two terminals: both write to the same transcript, and messages can go missing.
+
+Source: https://code.claude.com/docs/en/sessions
+
+#### Review code in a fresh context
+
+The session that wrote the code is a poor reviewer, because it still has the reasoning that led to the bugs. Run `/code-review`, which reviews the diff in a subagent that hasn't seen your conversation, or start a new session.
+
+Source: https://code.claude.com/docs/en/best-practices
+
+#### Run Claude Code in CI
 
 `claude -p` runs without interaction. Ask for JSON that matches a schema instead of parsing text, and set limits so a run can't go on forever:
 
@@ -183,21 +198,15 @@ There's no turn limit by default. The budget is based on an estimate, so the bil
 
 Source: https://code.claude.com/docs/en/headless
 
-### Make Claude sound more human
+### Third-party tools
 
-Claude's default writing style has tells: it reaches for the same handful of words and sentence patterns often enough that people notice. You can override this with custom instructions, either in your project's `CLAUDE.md` or under Instructions for Claude in your claude.ai settings.
-
-The details, banned words, banned phrases, and the voice and structure rules to follow, live in [`./CLAUDE.md`](./CLAUDE.md) rather than here, since you'll want to extend the list with whatever words Claude reaches for that you personally wouldn't use.
-
-Source: https://willfrancis.com/how-to-stop-claude-writing-like-an-ai/
-
-### Context7
+#### Context7
 
 Context7 is an MCP server that pulls current, version-specific documentation straight into Claude Code's context. Without it, Claude falls back on whatever it learned during training, which goes stale and occasionally invents APIs that don't exist. Point Context7 at a library and it fetches the real docs on demand instead, which cuts down on hallucinated method names when you're working against a framework that's moved past the model's training cutoff.
 
 Install instructions: https://context7.com/install.
     
-### Herdr
+#### Herdr
 
 Herdr keeps your agent's terminal sessions alive on a machine, so the work survives closing your laptop, losing network, or a restart. It doesn't wrap Claude Code, it just owns the terminal so you can detach and reattach from anywhere. 
 
@@ -224,7 +233,7 @@ rows = [
 
 Apply it without restarting with `herdr server reload-config`.
 
-### Hunk
+#### Hunk
 
 Hunk is a terminal diff viewer built for reviewing agent-authored changesets: one continuous stream across every changed file, the agent's own reasoning rendered next to the hunk it explains, and a watch mode that updates as the agent keeps working. It drops in as a pager or difftool for Git, Jujutsu, and Sapling.
 
