@@ -18,6 +18,7 @@ Two harnesses running the identical model can differ wildly on pass rate, cost, 
   - [Audit instruction files](#audit-instruction-files)
   - [Put each instruction where it works](#put-each-instruction-where-it-works)
   - [Run noisy skills in a subagent](#run-noisy-skills-in-a-subagent)
+  - [Keep long sessions accurate](#keep-long-sessions-accurate)
   - [Make Claude sound more human](#make-claude-sound-more-human)
   - [Context7](#context7)
   - [Herdr](#herdr)
@@ -120,6 +121,20 @@ If a skill prints a lot of output, add `context: fork` to its frontmatter. It ru
 `allowed-tools` doesn't limit a skill, it only lets it use those tools without asking you. To block tools, use `disallowed-tools`.
 
 Source: https://code.claude.com/docs/en/skills
+
+### Keep long sessions accurate
+
+When Claude contradicts itself, or describes typical patterns instead of the classes it found earlier, its context is too full. Run `/context` to see what's filling it, then:
+
+- ask Claude to write its key findings to a file, which survives anything that happens to the session
+- run `/compact`, with instructions on what to keep
+- ask for the Explore subagent when a search will read a lot of files, so only its summary comes back
+
+When you come back to a session later, resume it if what it read is still true, and tell it which files changed. If most of it is stale, start a new session from a summary.
+
+To try two approaches from the same starting point, use `/branch`, or `--fork-session` when you resume. Don't resume one session in two terminals: both write to the same transcript, and messages can go missing.
+
+Source: https://code.claude.com/docs/en/sessions
 
 ### Make Claude sound more human
 
