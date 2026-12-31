@@ -26,6 +26,7 @@ Two harnesses running the identical model can differ wildly on pass rate, cost, 
   - [Context7](#context7)
   - [Herdr](#herdr)
   - [Hunk](#hunk)
+- [Building on the Claude API](#building-on-the-claude-api)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -227,3 +228,22 @@ Apply it without restarting with `herdr server reload-config`.
 Hunk is a terminal diff viewer built for reviewing agent-authored changesets: one continuous stream across every changed file, the agent's own reasoning rendered next to the hunk it explains, and a watch mode that updates as the agent keeps working. It drops in as a pager or difftool for Git, Jujutsu, and Sapling.
 
 For installation and usage instructions, visit: https://hunk.dev.
+
+## Building on the Claude API
+
+Start with the simplest thing that works, often a single call with a good prompt. Use a workflow when you know the steps in advance, and an agent only when the model has to work them out.
+
+- By default the API remembers nothing between requests, so send the whole conversation every time. Prompt caching makes that cheaper.
+- When Claude picks the wrong tool, fix the tool's description first. Say what it does, when to use it and what it returns, in at least three or four sentences.
+- If a rule must never be broken, such as a refund limit, enforce it in your code. A prompt works most of the time, not every time.
+- To get JSON, send your schema in `output_config.format`. Older guides force a tool with `tool_choice`, which returns an error on the current Opus, Sonnet and Fable models.
+- A schema guarantees the format, not the facts. Let a field be `null` when the input may not have the value, or the model may invent one.
+- Don't trust a model that says it's 90% sure until you've checked, on data with known answers, how often it's right at 90%.
+- If nobody is waiting for the result, the Message Batches API costs half as much. Most batches finish within an hour, and a batch expires after 24.
+
+Sources:
+
+- https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools
+- https://platform.claude.com/docs/en/build-with-claude/structured-outputs
+- https://platform.claude.com/docs/en/build-with-claude/batch-processing
+- https://www.anthropic.com/engineering/building-effective-agents
