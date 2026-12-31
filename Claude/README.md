@@ -16,6 +16,7 @@ Two harnesses running the identical model can differ wildly on pass rate, cost, 
 - [Claude Code](#claude-code)
   - [Naming and color-coding sessions](#naming-and-color-coding-sessions)
   - [Audit instruction files](#audit-instruction-files)
+  - [Put each instruction where it works](#put-each-instruction-where-it-works)
   - [Make Claude sound more human](#make-claude-sound-more-human)
   - [Context7](#context7)
   - [Herdr](#herdr)
@@ -79,6 +80,37 @@ By default, the audit covers `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`, and th
 The audit uses the bundled `/claude-api` skill. It is unavailable when that skill is disabled in `skillOverrides` or with `disableBundledSkills`. It requires Claude Code v2.1.283 or later.
 
 Source: https://code.claude.com/docs/en/memory#audit-your-instruction-files
+
+### Put each instruction where it works
+
+Not everything belongs in `CLAUDE.md`. Claude treats it as context, so it can still miss a rule, and every line takes up space in every session.
+
+| What you have | Where it goes |
+| --- | --- |
+| A convention for the whole project | `CLAUDE.md` in the repo. `~/.claude/CLAUDE.md` applies only to you |
+| A convention for some files | A file in `.claude/rules/` with `paths` in its frontmatter |
+| A long procedure you need now and then | A skill |
+| Something Claude must never do | A deny rule in the settings, or a `PreToolUse` hook |
+| Something that must happen every time | A hook, such as a `PostToolUse` hook that runs the formatter after each edit |
+
+A rule with `paths` loads only when Claude reads or edits a matching file. This one loads only for test classes:
+
+```markdown
+---
+paths:
+  - "**/*Test.java"
+---
+
+Write assertions with AssertJ (`assertThat(...)`), not with JUnit's `assertEquals`.
+```
+
+Three traps:
+
+- Splitting `CLAUDE.md` with `@` imports doesn't save context, because the imported files load with it.
+- A `PostToolUse` hook can't prevent anything: the tool has already run.
+- A deny rule like `Read(./secrets/**)` doesn't stop a Bash command that reads those files without naming them, such as `grep -r`.
+
+Sources: https://code.claude.com/docs/en/memory and https://code.claude.com/docs/en/permissions
 
 ### Make Claude sound more human
 
