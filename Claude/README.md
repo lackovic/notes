@@ -25,13 +25,17 @@ Two harnesses running the identical model can differ wildly on pass rate, cost, 
 
 ## Choosing the right model
 
-This is about which model runs (Haiku, Sonnet, Opus), not which tool runs it. A strong harness running Sonnet can beat a weak one running Opus, so don't assume the biggest model wins by default.
+This is about which model runs (Haiku, Sonnet, Opus, and Fable), not which tool runs it. A strong harness running Sonnet can beat a weak one running Opus, so don't assume the biggest model wins by default.
 
 - **Haiku** is fastest and cheapest, good for small mechanical work like renames, syntax questions, formatting fixes, log parsing, quick lookups, and short summaries. It's not built for multi-file agentic tasks.
 
-- **Sonnet** is the default model. It handles day-to-day development, including features, bug fixes, multi-file refactoring, test writing, code review, and getting up to speed on unfamiliar code. If you're not sure which model to pick, pick Sonnet.
+- **Sonnet** suits lighter, well-scoped tasks: a bug you can already describe, tests for one class, a small refactoring.
 
-- **Opus** is for problems that need deeper reasoning: architectural decisions, cross-system debugging, novel algorithms, and concurrency or performance issues without an obvious answer.
+- **Opus** is the default in Claude Code on most plans and the recommended starting point for most coding and multi-step work. If you're not sure which model to pick, pick Opus.
+
+- **Fable** is for the hardest and longest tasks, the ones that don't fit in a single sitting.
+
+Source: https://code.claude.com/docs/en/model-config
 
 ## Claude Chat
 
