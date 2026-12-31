@@ -17,6 +17,7 @@ Two harnesses running the identical model can differ wildly on pass rate, cost, 
   - [Naming and color-coding sessions](#naming-and-color-coding-sessions)
   - [Audit instruction files](#audit-instruction-files)
   - [Put each instruction where it works](#put-each-instruction-where-it-works)
+  - [Run noisy skills in a subagent](#run-noisy-skills-in-a-subagent)
   - [Make Claude sound more human](#make-claude-sound-more-human)
   - [Context7](#context7)
   - [Herdr](#herdr)
@@ -111,6 +112,14 @@ Three traps:
 - A deny rule like `Read(./secrets/**)` doesn't stop a Bash command that reads those files without naming them, such as `grep -r`.
 
 Sources: https://code.claude.com/docs/en/memory and https://code.claude.com/docs/en/permissions
+
+### Run noisy skills in a subagent
+
+If a skill prints a lot of output, add `context: fork` to its frontmatter. It runs in a subagent, and only the result comes back to your conversation. The subagent doesn't see your conversation, so the skill has to contain everything it needs.
+
+`allowed-tools` doesn't limit a skill, it only lets it use those tools without asking you. To block tools, use `disallowed-tools`.
+
+Source: https://code.claude.com/docs/en/skills
 
 ### Make Claude sound more human
 
