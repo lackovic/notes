@@ -27,6 +27,7 @@ Two harnesses running the identical model can differ wildly on pass rate, cost, 
   - [Herdr](#herdr)
   - [Hunk](#hunk)
 - [Building on the Claude API](#building-on-the-claude-api)
+- [Studying for a certification with Claude](#studying-for-a-certification-with-claude)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -247,3 +248,12 @@ Sources:
 - https://platform.claude.com/docs/en/build-with-claude/structured-outputs
 - https://platform.claude.com/docs/en/build-with-claude/batch-processing
 - https://www.anthropic.com/engineering/building-effective-agents
+
+## Studying for a certification with Claude
+
+I passed [Claude Certified Architect - Foundations](https://www.credly.com/badges/7e7cde8f-538e-48cc-a3ee-eff01ca0fc20) in December 2026, and this is what worked:
+
+1. Ask Claude to assess your level on each exam topic, then to build a study plan from that and the hours you have.
+2. When you fall behind, tell it what you've done and how much time is left, and get a new plan.
+3. Give it the official exam guide and ask for timed practice questions with several plausible answers, then go through every mistake.
+4. When two answers both look right, ask whether the same problem could still happen after that fix. If it could, pick the other one.
