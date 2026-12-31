@@ -15,6 +15,7 @@ Two harnesses running the identical model can differ wildly on pass rate, cost, 
 - [Claude Chat](#claude-chat)
 - [Claude Code](#claude-code)
   - [Naming and color-coding sessions](#naming-and-color-coding-sessions)
+  - [Audit instruction files](#audit-instruction-files)
   - [Make Claude sound more human](#make-claude-sound-more-human)
   - [Context7](#context7)
   - [Herdr](#herdr)
@@ -58,6 +59,22 @@ source /path/to/.bashrc_personal
 Reload your shell with `source ~/.bashrc`. Every new session then gets a name like `repo-sep26-1349` plus a random prompt-bar color. Manually named sessions (`claude -n pippo`) still work as before. After you have given enough context to Claude, just type `/rename` and hit Enter and Claude will rename the session to something more meaningful.
 
 The name makes sessions identifiable in `/resume`, in cross-session messaging (`/list-agents`), and in tools like Herdr's sidebar. The color gives you a peripheral cue across tabs, so you notice before you paste a command into the wrong session.
+
+### Audit instruction files
+
+Run `/doctor prompt-audit` in a Claude Code session to check instruction files for outdated or conflicting content. Claude looks for issues such as instructions written for older models, references to files or commands that no longer exist, and contradictory instructions across files.
+
+The audit reports findings and proposed edits. It does not modify any files until you ask Claude to apply the changes.
+
+By default, the audit covers `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`, and the rules, skills, commands, subagents, and output styles under `.claude/` and `~/.claude/`. To audit only a specific file or directory, pass its path:
+
+```text
+/doctor prompt-audit .claude/skills/deploy
+```
+
+The audit uses the bundled `/claude-api` skill. It is unavailable when that skill is disabled in `skillOverrides` or with `disableBundledSkills`. It requires Claude Code v2.1.283 or later.
+
+Source: https://code.claude.com/docs/en/memory#audit-your-instruction-files
 
 ### Make Claude sound more human
 
